@@ -1,25 +1,29 @@
-# Cracked Ink Studio — iPad Edition V1.1
+# Cracked Ink Studio — iPad Edition V1.4
 
-Local-first PWA for native-resolution distressed artwork processing.
+A local-first, landscape-oriented PWA for creating distressed artwork with true alpha transparency.
 
-## Implemented in V1.1
-- PNG/JPG/WEBP artwork import and native-resolution PNG export.
-- Procedural multi-scale organic erosion and branching crack mask with deterministic seed.
-- Actual alpha removal (not a texture overlay).
-- Independent X/Y mask offset and rotation.
-- Paired sliders and numeric inputs.
-- Local custom texture library using IndexedDB (per-device browser storage).
+## Current features
+- Import PNG, JPG and WEBP artwork.
+- Side-by-side Before (source) and After (live preview) canvases.
+- Debounced live preview rendered in a Web Worker at reduced preview resolution.
+- Full-resolution rendering on Apply Grunge and when exporting after edits.
+- Procedural multi-scale erosion, branching crack paths, and deterministic micro-wear.
+- Actual alpha removal rather than a texture overlay.
+- Independent X/Y mask offsets and rotation.
+- Paired sliders and numeric controls.
+- Custom texture references saved in IndexedDB on this device/browser.
 - Color-sampled background removal with tolerance and edge softness.
-- Protect brush to preserve selected artwork details.
-- Worker-based image processing to keep the interface responsive.
-- Service worker cache version updated for the new engine.
+- Protect brush for preserving selected artwork details.
+- Native-dimension PNG export.
+- Service-worker offline app shell.
 
-## Run / deploy
-Serve over HTTPS or localhost. GitHub Pages works for this static project. On iPad, open the HTTPS site in Safari and use Share → Add to Home Screen.
+## Deploy
+Serve over HTTPS or localhost. GitHub Pages supports this static project. On iPad, open the HTTPS URL in Safari and choose Share → Add to Home Screen.
 
-## Important notes
-- All image processing is local; artwork is not uploaded.
-- Texture references are stored in this browser/device only. Clearing website data may remove them.
-- Large source images require substantial iPad memory. If processing fails, try a smaller image.
-- Background removal is color-distance based, not AI subject segmentation. Protect brush is intended to preserve details.
-- Test on a duplicate of important artwork before relying on a result.
+## Processing notes
+- Source artwork is not uploaded; processing runs locally.
+- Before always shows the unchanged source. After shows the most recent live preview.
+- Live preview is reduced-resolution for responsiveness. Apply Grunge or Export PNG triggers full-resolution processing.
+- Texture references are stored per browser/device. Clearing site data can remove them.
+- Background removal is color-distance based, not AI subject segmentation.
+- Very large images require substantial device memory. Test with copies of important artwork.
