@@ -15,7 +15,7 @@ self.onmessage = ({data}) => {
   for(const s of segs){let x0=Math.round(s[0]),y0=Math.round(s[1]),x1=Math.round(s[2]),y1=Math.round(s[3]);const dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let err=dx+dy;while(true){const radius=Math.max(1,Math.round(p.crackWidth*.055));for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){const xx=x0+ox,yy=y0+oy;if(xx>=0&&yy>=0&&xx<width&&yy<height)crackMap[yy*width+xx]=1;}if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx}if(e2<=dx){err+=dx;y0+=sy}}}
   const cpx=p.offsetX,cpy=p.offsetY,rad=p.rotation*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
   const tex=texture?.data,tw=texture?.width||0,th=texture?.height||0;
-  const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const smooth=(a,b,x)=>{if(b<=a)return x>=b?1:0;const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   for(let y=0;y<height;y++){
     for(let x=0;x<width;x++){
       const i=(y*width+x)*4, r=d[i],g=d[i+1],b=d[i+2],a=d[i+3];
