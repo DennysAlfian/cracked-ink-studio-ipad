@@ -1,41 +1,26 @@
 const $=id=>document.getElementById(id);
 const input=$("artworkInput"),canvas=$("artCanvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
-let sourceImage=null,sourceName="",zoom=1,toastTimer;
-function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
+let sourceImage=null,sourceName="",zoom=1,toastTimer,processed=null,textureData=null,textureName="",bgSample=null,protectMask=null,sampling=false,painting=false,worker=null;
+const dbOpen=()=>new Promise((resolve,reject)=>{const r=indexedDB.open("CrackedInkStudio",1);r.onupgradeneeded=()=>r.result.createObjectStore("textures",{keyPath:"id"});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function setStatus(s){$("appStatus").textContent=s}
-function fitCanvas(){
- if(!sourceImage)return;
- const frame=$("canvasFrame"),maxW=frame.clientWidth*.9,maxH=frame.clientHeight*.9;
- const ratio=Math.min(maxW/sourceImage.naturalWidth,maxH/sourceImage.naturalHeight,1);
- zoom=ratio;drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%";
-}
-function drawPreview(){
- if(!sourceImage)return;
- canvas.width=sourceImage.naturalWidth;canvas.height=sourceImage.naturalHeight;
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(sourceImage,0,0);
- const frame=$("canvasFrame"),maxW=frame.clientWidth*.94,maxH=frame.clientHeight*.94;
- const fit=Math.min(maxW/canvas.width,maxH/canvas.height,1);
- const scale=Math.min(1,fit)*zoom/Math.max(zoom,0.0001);
- canvas.style.width=(canvas.width*scale)+"px";canvas.style.height=(canvas.height*scale)+"px";
-}
-function loadFile(file){
- if(!file)return;
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)){notify("Please choose a PNG, JPG or WEBP image.");return}
- const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>{if(sourceImage&&sourceImage.src.startsWith("blob:"))URL.revokeObjectURL(sourceImage.src);sourceImage=img;sourceName=file.name; $("emptyState").hidden=true;$("canvasStage").hidden=false;$("fileInfo").textContent=file.name+" · "+img.naturalWidth+" × "+img.naturalHeight+" px";$("metadata").textContent="SOURCE: "+file.name+"\nDIMENSIONS: "+img.naturalWidth+" × "+img.naturalHeight+" px";$("exportDimensions").textContent=img.naturalWidth+" × "+img.naturalHeight+" px";setStatus("ARTWORK LOADED");fitCanvas();notify("Artwork loaded at original dimensions.")};
- img.onerror=()=>{URL.revokeObjectURL(url);notify("Could not open this image.")};img.src=url;
-}
-function exportPNG(){
- if(!sourceImage){notify("Upload artwork first.");return}
- const out=document.createElement("canvas");out.width=sourceImage.naturalWidth;out.height=sourceImage.naturalHeight;
- out.getContext("2d").drawImage(sourceImage,0,0);
- out.toBlob(blob=>{if(!blob){notify("PNG export failed.");return}const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=(sourceName.replace(/\.[^.]+$/,"")||"artwork")+"_cracked-ink.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);notify("Original-resolution PNG exported.")},"image/png");
-}
-$("chooseArtwork").onclick=$("uploadArtwork").onclick=()=>input.click();
-input.onchange=e=>{loadFile(e.target.files[0]);input.value=""};
-$("exportBtn").onclick=$("exportBtn2").onclick=exportPNG;
-$("fitBtn").onclick=$("resetView").onclick=()=>{if(sourceImage)fitCanvas()};
-$("zoomIn").onclick=()=>{if(!sourceImage)return;zoom=Math.min(3,zoom*1.15);drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%"};
-$("zoomOut").onclick=()=>{if(!sourceImage)return;zoom=Math.max(.2,zoom/1.15);drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%"};
-window.addEventListener("resize",()=>{if(sourceImage)drawPreview()});
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>setStatus("APP READY")).catch(()=>setStatus("ONLINE MODE")))}
+function fitCanvas(){if(!sourceImage)return;const f=$("canvasFrame");zoom=Math.min(f.clientWidth*.9/sourceImage.naturalWidth,f.clientHeight*.9/sourceImage.naturalHeight,1);drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%"}
+function drawPreview(){if(!sourceImage)return;canvas.width=sourceImage.naturalWidth;canvas.height=sourceImage.naturalHeight;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(processed||sourceImage,0,0);const f=$("canvasFrame"),fit=Math.min(f.clientWidth*.94/canvas.width,f.clientHeight*.94/canvas.height,1),scale=fit*zoom/Math.max(zoom,0.0001);canvas.style.width=canvas.width*scale+"px";canvas.style.height=canvas.height*scale+"px"}
+function loadFile(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){notify("Choose a PNG, JPG or WEBP image.");return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{if(sourceImage?.src.startsWith("blob:"))URL.revokeObjectURL(sourceImage.src);sourceImage=img;sourceName=file.name;processed=null;protectMask=new Uint8Array(img.naturalWidth*img.naturalHeight);$("emptyState").hidden=true;$("canvasStage").hidden=false;$("fileInfo").textContent=file.name+" · "+img.naturalWidth+" × "+img.naturalHeight+" px";$("metadata").textContent="SOURCE: "+file.name+"\nDIMENSIONS: "+img.naturalWidth+" × "+img.naturalHeight+" px";$("exportDimensions").textContent=img.naturalWidth+" × "+img.naturalHeight+" px";setStatus("ARTWORK LOADED");fitCanvas();notify("Artwork loaded at original dimensions.")};img.onerror=()=>{URL.revokeObjectURL(url);notify("Could not open image.")};img.src=url}
+const val=id=>Number($(id).value);
+function params(){return {amount:val("amount"),scale:val("scale"),softness:val("softness"),cracks:val("cracks"),crackScale:val("crackScale"),crackWidth:val("crackWidth"),speckles:val("speckles"),seed:val("seed"),offsetX:val("offsetX")*sourceImage.naturalWidth/1000,offsetY:val("offsetY")*sourceImage.naturalHeight/1000,rotation:val("rotation"),textureMix:val("textureMix")}}
+function render(){if(!sourceImage){notify("Upload artwork first.");return}if(worker)worker.terminate();setStatus("PROCESSING");$("applyBtn").disabled=true;const w=sourceImage.naturalWidth,h=sourceImage.naturalHeight,tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const tc=tmp.getContext("2d",{willReadFrequently:true});tc.drawImage(sourceImage,0,0);const image=tc.getImageData(0,0,w,h);worker=new Worker("./grunge-worker.js");worker.onmessage=e=>{if(e.data.progress!==undefined){setStatus("PROCESSING "+Math.round(e.data.progress*100)+"%");return}if(e.data.done){processed=e.data.image;worker.terminate();worker=null;$("applyBtn").disabled=false;drawPreview();setStatus("GRUNGE APPLIED");notify("True-alpha grunge rendered.");}};worker.onerror=()=>{setStatus("ERROR");$("applyBtn").disabled=false;notify("Processing failed. Try a smaller image.")};worker.postMessage({image,width:w,height:h,p:params(),protect:protectMask,texture:textureData,bg:bgSample&&{enabled:true,...bgSample,tolerance:val("bgTolerance"),softness:val("bgSoftness")}},[image.data.buffer])}
+function exportPNG(){if(!sourceImage){notify("Upload artwork first.");return}const out=document.createElement("canvas");out.width=sourceImage.naturalWidth;out.height=sourceImage.naturalHeight;out.getContext("2d").drawImage(processed||sourceImage,0,0);out.toBlob(blob=>{if(!blob){notify("PNG export failed.");return}const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=(sourceName.replace(/\.[^.]+$/,"")||"artwork")+"_cracked-ink.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);notify("Native-resolution PNG exported.")},"image/png")}
+function bindPairs(){document.querySelectorAll(".paired").forEach(el=>{const id=el.id,output=$(id+"Out"),num=document.querySelector('[data-pair="'+id+'"]');const update=v=>{const n=Math.max(Number(el.min),Math.min(Number(el.max),Number(v)||0));el.value=n;if(num)num.value=n;if(output)output.textContent=n+(["offsetX","offsetY"].includes(id)?" px":id==="rotation"?"°":id==="textureMix"?"%":"");};el.addEventListener("input",()=>update(el.value));if(num)num.addEventListener("change",()=>update(num.value));});}
+async function refreshTextures(){try{const db=await dbOpen(),tx=db.transaction("textures","readonly"),req=tx.objectStore("textures").getAll();req.onsuccess=()=>{const list=$("textureList");list.innerHTML="";if(!req.result.length){list.textContent="No saved textures";return}req.result.forEach(item=>{const row=document.createElement("div");row.className="texture-item";const b=document.createElement("button");b.textContent=item.name;b.onclick=()=>loadTexture(item);const del=document.createElement("button");del.textContent="×";del.setAttribute("aria-label","Delete "+item.name);del.onclick=async()=>{const d=await dbOpen();d.transaction("textures","readwrite").objectStore("textures").delete(item.id);if(textureName===item.name){textureData=null;textureName="";}refreshTextures();notify("Texture deleted.")};row.append(b,del);list.append(row)})}}catch(e){notify("Texture storage unavailable.")}}
+function loadTexture(item){const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);textureData={data:c.getContext("2d").getImageData(0,0,c.width,c.height).data,width:c.width,height:c.height};textureName=item.name;notify("Texture loaded: "+item.name)};img.src=item.data}
+$("textureInput").onchange=async e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=async()=>{const item={id:crypto.randomUUID(),name:file.name,data:reader.result};const db=await dbOpen();db.transaction("textures","readwrite").objectStore("textures").put(item);refreshTextures();loadTexture(item);notify("Texture saved on this device.")};reader.readAsDataURL(file);e.target.value=""};
+$("chooseArtwork").onclick=$("uploadArtwork").onclick=()=>input.click();input.onchange=e=>{loadFile(e.target.files[0]);input.value=""};$("exportBtn").onclick=$("exportBtn2").onclick=exportPNG;$("applyBtn").onclick=render;$("originalBtn").onclick=()=>{processed=null;drawPreview();setStatus("ORIGINAL VIEW")};$("fitBtn").onclick=$("resetView").onclick=fitCanvas;
+$("zoomIn").onclick=()=>{if(!sourceImage)return;zoom=Math.min(3,zoom*1.15);drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%"};$("zoomOut").onclick=()=>{if(!sourceImage)return;zoom=Math.max(.2,zoom/1.15);drawPreview();$("zoomLabel").textContent=Math.round(zoom*100)+"%"};
+$("sampleBg").onclick=()=>{sampling=true;$("sampleBg").classList.add("active");notify("Tap the background color on the artwork.")};$("clearBg").onclick=()=>{bgSample=null;$("bgLabel").textContent="No color selected";$("bgSwatch").style.background="transparent";notify("Background sample cleared.")};
+$("protectBtn").onclick=()=>{painting=!painting;$("protectBtn").textContent="Protect brush: "+(painting?"ON":"OFF");canvas.style.cursor=painting?"crosshair":"default"};$("clearProtect").onclick=()=>{if(protectMask)protectMask.fill(0);notify("Protection mask cleared.")};
+function point(e){const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(canvas.width-1,Math.floor((e.clientX-r.left)/r.width*canvas.width))),y:Math.max(0,Math.min(canvas.height-1,Math.floor((e.clientY-r.top)/r.height*canvas.height)))}}
+canvas.addEventListener("pointerdown",e=>{if(!sourceImage)return;const q=point(e);if(sampling){const px=ctx.getImageData(q.x,q.y,1,1).data;bgSample={r:px[0],g:px[1],b:px[2]};$("bgSwatch").style.background="rgb("+px[0]+","+px[1]+","+px[2]+")";$("bgLabel").textContent="RGB "+px[0]+", "+px[1]+", "+px[2];sampling=false;$("sampleBg").classList.remove("active");notify("Background color sampled.");return}if(painting){canvas.setPointerCapture(e.pointerId);painting=true;paintAt(q)}});canvas.addEventListener("pointermove",e=>{if(painting&&e.buttons===1)paintAt(point(e))});canvas.addEventListener("pointerup",()=>{if(painting)drawPreview()});
+function paintAt(q){const rad=val("brushSize")*Math.max(sourceImage.naturalWidth,sourceImage.naturalHeight)/1000;for(let y=Math.max(0,q.y-rad);y<Math.min(canvas.height,q.y+rad);y++)for(let x=Math.max(0,q.x-rad);x<Math.min(canvas.width,q.x+rad);x++)if((x-q.x)**2+(y-q.y)**2<=rad*rad)protectMask[y*canvas.width+x]=1}
+bindPairs();refreshTextures();window.addEventListener("resize",()=>{if(sourceImage)drawPreview()});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>setStatus("APP READY")).catch(()=>setStatus("ONLINE MODE")));
