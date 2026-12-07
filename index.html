@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cracked Ink">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="styles.css">
+<title>Cracked Ink Studio — iPad Edition</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">CI</div><div><strong>CRACKED INK</strong><small>STUDIO / IPAD EDITION</small></div></div>
+  <div class="top-actions">
+    <span class="status" id="appStatus">READY</span>
+    <button class="btn ghost" id="resetView">Reset View</button>
+    <button class="btn primary" id="exportBtn">Export PNG</button>
+  </div>
+</header>
+<main class="app-shell">
+  <section class="workspace">
+    <div class="workspace-head">
+      <div><span class="eyebrow">ARTWORK WORKSPACE</span><h1>Canvas</h1></div>
+      <div class="canvas-actions">
+        <button class="icon-btn" id="zoomOut" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">Fit</span>
+        <button class="icon-btn" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="btn ghost" id="fitBtn">Fit artwork</button>
+      </div>
+    </div>
+    <div class="canvas-frame" id="canvasFrame">
+      <div class="empty-state" id="emptyState">
+        <div class="upload-symbol">＋</div>
+        <h2>Bring your artwork in</h2>
+        <p>Import a PNG, JPG, or WEBP image to begin.</p>
+        <button class="btn primary" id="chooseArtwork">Upload artwork</button>
+        <small>Image processing will run locally on this device.</small>
+      </div>
+      <div class="checkerboard" id="canvasStage" hidden>
+        <canvas id="artCanvas"></canvas>
+      </div>
+    </div>
+    <div class="workspace-foot">
+      <div id="fileInfo">No artwork loaded</div>
+      <div class="foot-right"><span class="dot"></span> LOCAL WORKSPACE</div>
+    </div>
+  </section>
+
+  <aside class="control-deck">
+    <div class="deck-title"><div><span class="eyebrow">ADVANCED WORKFLOW</span><h2>Control Deck</h2></div><span class="version">V1.0</span></div>
+    <section class="panel">
+      <div class="panel-heading"><span>01</span><h3>Artwork</h3></div>
+      <p class="hint">Load the source image. The original file remains unchanged.</p>
+      <button class="btn secondary full" id="uploadArtwork">＋ Upload / Replace Artwork</button>
+      <div class="metadata" id="metadata">Waiting for artwork</div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><span>02</span><h3>Grunge Engine</h3><span class="planned">NEXT MODULE</span></div>
+      <p class="hint">The foundation is ready for the organic cracked-ink processing engine.</p>
+      <div class="placeholder-card"><b>Organic procedural grunge</b><small>Irregular erosion · branching cracks · non-repeating wear</small></div>
+      <div class="placeholder-card"><b>Texture reference</b><small>Import and manage custom distress references</small></div>
+      <div class="placeholder-card"><b>True transparency</b><small>Remove source pixels to create transparent damage</small></div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><span>03</span><h3>Transform</h3><span class="planned">NEXT MODULE</span></div>
+      <div class="control-row"><label>Horizontal position</label><output>0 px</output></div><input type="range" min="-100" max="100" value="0" disabled>
+      <div class="control-row"><label>Vertical position</label><output>0 px</output></div><input type="range" min="-100" max="100" value="0" disabled>
+      <div class="control-row"><label>Rotation</label><output>0°</output></div><input type="range" min="-180" max="180" value="0" disabled>
+      <p class="hint">Transform controls will be connected to the grunge mask in the next engine milestone.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><span>04</span><h3>Background & Mask</h3><span class="planned">PLANNED</span></div>
+      <div class="placeholder-card"><b>Background remover</b><small>Color sampling · tolerance · edge softness</small></div>
+      <div class="placeholder-card"><b>Protect area brush</b><small>Protect faces, lettering, and important artwork details</small></div>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><span>05</span><h3>Export</h3></div>
+      <div class="export-card"><div><b>PNG · Original dimensions</b><small id="exportDimensions">Load artwork to see dimensions</small></div><span class="file-tag">PNG</span></div>
+      <button class="btn primary full" id="exportBtn2">Export PNG</button>
+      <p class="hint">V1.0 exports the imported artwork at its original pixel dimensions. Transparent PNG export will be enabled when the true-alpha grunge engine is integrated.</p>
+    </section>
+    <div class="deck-footer">CRACKED INK STUDIO <span>BUILT FOR THE PROCESS</span></div>
+  </aside>
+</main>
+<input type="file" id="artworkInput" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

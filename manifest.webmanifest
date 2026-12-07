@@ -1,0 +1,19 @@
+{
+  "name": "Cracked Ink Studio \u2014 iPad Edition",
+  "short_name": "Cracked Ink",
+  "description": "Offline-first organic cracked ink and grunge artwork studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
