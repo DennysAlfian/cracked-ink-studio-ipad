@@ -22,8 +22,7 @@ self.onmessage = ({data}) => {
       let px=x-cpx-width/2,py=y-cpy-height/2,mx=px*cos-py*sin+width/2,my=px*sin+py*cos+height/2;
       const n=noise(mx,my)*.62+noise(mx*2.17+73,my*2.17-19)*.25+noise(mx*4.3-11,my*4.3+41)*.13;
       let distress=1-smooth(.42,.42+p.softness/100*.42+.08,n);
-      let crack=0;
-      if(p.cracks>0){for(let k=0;k<segs.length;k++){const s=segs[k],vx=s[2]-s[0],vy=s[3]-s[1],den=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((mx-s[0])*vx+(my-s[1])*vy)/den)),dx=mx-(s[0]+t*vx),dy=my-(s[1]+t*vy);if(dx*dx+dy*dy<Math.pow(0.7+p.crackWidth*.055,2)){crack=1;break;}}}
+      const crack=p.cracks>0?crackMap[y*width+x]:0;
       let texVal=0;if(tex&&tw&&th){const tx=Math.abs(Math.floor(mx/width*tw))%tw,ty=Math.abs(Math.floor(my/height*th))%th,ti=(ty*tw+tx)*4;texVal=1-(tex[ti]*.299+tex[ti+1]*.587+tex[ti+2]*.114)/255;}
       const texMix=tex?texVal*p.textureMix/100:0;
       let mask=Math.max(distress*p.amount/100,crack*p.cracks/100,texMix*p.amount/100);
