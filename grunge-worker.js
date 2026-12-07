@@ -9,9 +9,10 @@ self.onmessage = ({data}) => {
   const noise=(x,y)=>{const gx=x/gridSize+1,gy=y/gridSize+1,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;
     const a=grid[iy*gw+ix],b=grid[iy*gw+ix+1],c=grid[(iy+1)*gw+ix],e=grid[(iy+1)*gw+ix+1];
     const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return (a+(b-a)*u)*(1-v)+(c+(e-c)*u)*v;};
-  const segs=[]; const count=Math.round((width*height)/(Math.max(1,p.crackScale)*Math.max(1,p.crackScale))*0.0007*p.cracks);
+  const crackMap=new Uint8Array(width*height); const segs=[]; const count=Math.round((width*height)/(Math.max(1,p.crackScale)*Math.max(1,p.crackScale))*0.0007*p.cracks);
   for(let i=0;i<count;i++){let x=rand()*width,y=rand()*height,ang=rand()*Math.PI*2,len=(8+rand()*42)*p.crackScale/50;
     for(let j=0;j<3;j++){const nx=x+Math.cos(ang)*len,ny=y+Math.sin(ang)*len;segs.push([x,y,nx,ny]);x=nx;y=ny;ang+=(rand()-.5)*1.4;len*=.72;}}
+  for(const s of segs){let x0=Math.round(s[0]),y0=Math.round(s[1]),x1=Math.round(s[2]),y1=Math.round(s[3]);const dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1;let err=dx+dy;while(true){const radius=Math.max(1,Math.round(p.crackWidth*.055));for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){const xx=x0+ox,yy=y0+oy;if(xx>=0&&yy>=0&&xx<width&&yy<height)crackMap[yy*width+xx]=1;}if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx}if(e2<=dx){err+=dx;y0+=sy}}}
   const cpx=p.offsetX,cpy=p.offsetY,rad=p.rotation*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
   const tex=texture?.data,tw=texture?.width||0,th=texture?.height||0;
   const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
