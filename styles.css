@@ -32,3 +32,9 @@ button{font:inherit;color:inherit;cursor:pointer}.topbar{height:68px;padding:0 2
 .compare-surface{width:100%;height:auto;flex:1;min-height:0;overflow:hidden}
 .compare-surface canvas{display:block;max-width:94%;max-height:88%;width:auto;height:auto;object-fit:contain;box-shadow:0 10px 34px #0008}
 @media(max-width:850px){.compare-grid{gap:6px;padding:6px}.compare-label{padding:0 6px}.compare-label small{font-size:7px}.compare-label span{font-size:8px}}
+
+[hidden]{display:none!important}
+.compare-grid{align-self:stretch;justify-self:stretch;min-height:0;min-width:0}
+.compare-panel{min-height:0;min-width:0}
+.compare-surface{display:grid;place-items:center;min-height:0;height:0}
+.compare-surface canvas{max-width:92%;max-height:86%;width:auto;height:auto}
