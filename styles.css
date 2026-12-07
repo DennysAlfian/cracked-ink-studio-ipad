@@ -13,3 +13,12 @@ button{font:inherit;color:inherit;cursor:pointer}.topbar{height:68px;padding:0 2
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e1f5b5;color:#1a2112;padding:10px 15px;border-radius:6px;font-size:12px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:850px){html,body{overflow:auto}.topbar{height:60px;padding:0 12px}.top-actions .status,.top-actions #resetView{display:none}.app-shell{height:auto;min-height:calc(100dvh - 60px);display:flex;flex-direction:column}.workspace{height:58dvh;min-height:390px;padding:14px 12px 9px}.control-deck{height:auto;max-height:none;overflow:visible;border-left:0;border-top:1px solid var(--line);padding:15px 12px}.workspace-head h1{font-size:18px}.canvas-actions{gap:5px}.canvas-actions .btn{padding:8px}.brand strong{font-size:11px}}
 @media(orientation:portrait) and (min-width:600px){.workspace{height:53dvh}}
+
+.live-tag{margin-left:auto;color:#c7f36b;border:1px solid #526638;padding:4px 6px;border-radius:3px;font-size:8px;letter-spacing:1px}
+.number-input{width:82px;display:block;margin:-2px 0 7px auto;background:#101316;border:1px solid #39414a;border-radius:4px;color:#dce5d1;padding:5px 7px;font-size:10px}
+.button-row{display:flex;gap:8px;margin-top:12px}.button-row .btn{flex:1}.active{border-color:var(--accent)!important;color:var(--accent)!important}
+.file-input{width:100%;font-size:10px;color:var(--muted);margin:10px 0}
+.texture-list{margin-top:10px;font-size:10px;color:var(--muted)}.texture-item{display:flex;gap:6px;margin-top:6px}.texture-item button:first-child{flex:1;text-align:left;background:#20242a;border:1px solid #30363d;border-radius:4px;color:#dce2d8;padding:8px}.texture-item button:last-child{width:34px;background:#302326;border:1px solid #57363a;border-radius:4px;color:#ffaaa9}
+.swatch-row{display:flex;align-items:center;gap:8px;margin:10px 0}.swatch-row span{width:22px;height:22px;border:1px solid #69717b;border-radius:4px;background:transparent}.swatch-row small{color:var(--muted);font-size:10px}
+#artCanvas{touch-action:none}
+@media(max-width:850px){.workspace{height:56dvh}.control-deck{max-height:44dvh;overflow-y:auto}.top-actions #exportBtn{padding:9px 10px}}
