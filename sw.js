@@ -1,4 +1,4 @@
-const CACHE="cracked-ink-ipad-v1-2";
+const CACHE="cracked-ink-ipad-v1-3";
 const CORE=["./","./index.html","./styles.css","./app.js","./grunge-worker.js","./manifest.webmanifest","./assets/icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("cracked-ink-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
