@@ -30,7 +30,7 @@ self.onmessage = ({data}) => {
       if(p.speckles){const s=hashNoise(x,y);if(s>1-p.speckles/1000)mask=1;}
       if(bg?.enabled){const dr=r-bg.r,dg=g-bg.g,db=b-bg.b,dist=Math.sqrt(dr*dr+dg*dg+db*db);const cut=1-smooth(bg.tolerance,bg.tolerance+bg.softness,dist);mask=Math.max(mask,cut);}
       const keep=protect&&protect[y*width+x]>0;
-      const removal=keep?0:Math.max(0,Math.min(1,mask));
+      const removal=keep?0:Math.max(0,Math.min(1,mask*(p.removalStrength===undefined?1:p.removalStrength/100)));
       out[i]=r;out[i+1]=g;out[i+2]=b;out[i+3]=Math.round(a*(1-removal));
     }
     if(y%128===0) self.postMessage({progress:y/height});
