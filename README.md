@@ -10,8 +10,10 @@ A local-first, landscape-oriented PWA for creating distressed artwork with true 
 - Procedural multi-scale erosion, branching crack paths, and deterministic micro-wear.
 - Actual alpha removal rather than a texture overlay.
 - Separate Grunge Removal Strength control to scale the final alpha-removal intensity.
+- Up to eight sequential grunge layers, each with its own engine and transform settings.
+- Session Undo/Redo for parameter changes (up to 40 states; does not snapshot brush strokes or texture assets).
 - Session Undo/Redo for parameter changes (up to 40 states).
-- Browser-local preset save/load/delete for effect parameters.
+- Browser-local preset save/load/delete for the current effect parameter set (presets do not currently package the full layer stack).
 - Independent X/Y mask offsets and rotation.
 - Paired sliders and numeric controls.
 - Custom texture references saved in IndexedDB on this device/browser.
@@ -22,6 +24,11 @@ A local-first, landscape-oriented PWA for creating distressed artwork with true 
 
 ## Deploy
 Serve over HTTPS or localhost. GitHub Pages supports this static project. On iPad, open the HTTPS URL in Safari and choose Share → Add to Home Screen.
+
+## Verification notes
+- JavaScript and worker source parse checks passed after the V1.5 changes.
+- UI element references were checked against the HTML IDs.
+- Actual image rendering, IndexedDB behavior, PNG download, offline launch, and touch interaction still require browser testing; Safari on iPad has not been device-verified.
 
 ## Processing notes
 - Source artwork is not uploaded; processing runs locally.
