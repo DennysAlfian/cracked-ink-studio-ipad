@@ -40,3 +40,5 @@ button{font:inherit;color:inherit;cursor:pointer}.topbar{height:68px;padding:0 2
 .compare-surface canvas{max-width:92%;max-height:86%;width:auto;height:auto}
 
 .preset-select{width:100%;margin:9px 0;background:#101316;border:1px solid #39414a;border-radius:4px;color:#dce5d1;padding:8px;font-size:11px}.button-row .btn:disabled{opacity:.35;cursor:not-allowed}
+
+.layer-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.layer-chip{background:#20242a;border:1px solid #39414a;border-radius:4px;color:#cbd0d4;padding:7px 9px;font-size:10px}.layer-chip.active{background:#29351c!important}
