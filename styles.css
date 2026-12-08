@@ -38,3 +38,5 @@ button{font:inherit;color:inherit;cursor:pointer}.topbar{height:68px;padding:0 2
 .compare-panel{min-height:0;min-width:0}
 .compare-surface{display:grid;place-items:center;min-height:0;height:0}
 .compare-surface canvas{max-width:92%;max-height:86%;width:auto;height:auto}
+
+.preset-select{width:100%;margin:9px 0;background:#101316;border:1px solid #39414a;border-radius:4px;color:#dce5d1;padding:8px;font-size:11px}.button-row .btn:disabled{opacity:.35;cursor:not-allowed}
