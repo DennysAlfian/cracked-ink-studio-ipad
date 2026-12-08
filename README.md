@@ -1,4 +1,4 @@
-# Cracked Ink Studio — iPad Edition V1.4
+# Cracked Ink Studio — iPad Edition V1.5
 
 A local-first, landscape-oriented PWA for creating distressed artwork with true alpha transparency.
 
@@ -9,6 +9,9 @@ A local-first, landscape-oriented PWA for creating distressed artwork with true 
 - Full-resolution rendering on Apply Grunge and when exporting after edits.
 - Procedural multi-scale erosion, branching crack paths, and deterministic micro-wear.
 - Actual alpha removal rather than a texture overlay.
+- Separate Grunge Removal Strength control to scale the final alpha-removal intensity.
+- Session Undo/Redo for parameter changes (up to 40 states).
+- Browser-local preset save/load/delete for effect parameters.
 - Independent X/Y mask offsets and rotation.
 - Paired sliders and numeric controls.
 - Custom texture references saved in IndexedDB on this device/browser.
