@@ -1,4 +1,4 @@
-# Cracked Ink Studio — iPad Edition V1.5
+# Cracked Ink Studio — iPad Edition V1.6
 
 A local-first, landscape-oriented PWA for creating distressed artwork with true alpha transparency.
 
@@ -17,6 +17,7 @@ A local-first, landscape-oriented PWA for creating distressed artwork with true 
 - Independent X/Y mask offsets and rotation.
 - Paired sliders and numeric controls.
 - Custom texture references saved in IndexedDB on this device/browser.
+- V1.5.5-style non-repeating texture reference mapping with configurable scale, threshold, contrast, and light/dark removal polarity.
 - Color-sampled background removal with tolerance and edge softness.
 - Protect brush for preserving selected artwork details.
 - Native-dimension PNG export.
@@ -37,3 +38,9 @@ Serve over HTTPS or localhost. GitHub Pages supports this static project. On iPa
 - Texture references are stored per browser/device. Clearing site data can remove them.
 - Background removal is color-distance based, not AI subject segmentation.
 - Very large images require substantial device memory. Test with copies of important artwork.
+
+
+## V1.6 migration notes
+- Ported the V1.5.5 texture-reference sampling behavior into the iPad worker: a single mapped texture field (not tiled), scale control, contrast, threshold, and polarity.
+- These controls apply to user-imported textures in the iPad Texture Library. The bundled V1.5.5 texture image files are not yet included in this commit; import the desired JPG/PNG texture through Texture Library.
+- Chrome-only background service worker and Windows/Python local AI launcher are not part of the iPad PWA runtime.

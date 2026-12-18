@@ -24,7 +24,23 @@ self.onmessage = ({data}) => {
       const n=noise(mx,my)*.62+noise(mx*2.17+73,my*2.17-19)*.25+noise(mx*4.3-11,my*4.3+41)*.13;
       let distress=1-smooth(.42,.42+p.softness/100*.42+.08,n);
       const cx=Math.max(0,Math.min(width-1,Math.round(mx))),cy=Math.max(0,Math.min(height-1,Math.round(my)));const crack=p.cracks>0?crackMap[cy*width+cx]:0;
-      let texVal=0;if(tex&&tw&&th){const tx=Math.abs(Math.floor(mx/width*tw))%tw,ty=Math.abs(Math.floor(my/height*th))%th,ti=(ty*tw+tx)*4;texVal=1-(tex[ti]*.299+tex[ti+1]*.587+tex[ti+2]*.114)/255;}
+      let texVal=0;if(tex&&tw&&th){
+        // V1.5.5 reference workflow: map one texture across the artwork (never tile it),
+        // scale it around the canvas centre, and apply the selected light/dark polarity.
+        const refScale=Math.max(0.01,(p.textureScale||100)/100);
+        const cover=Math.max(width/tw,height/th)*refScale;
+        const dx=(mx-width/2)/cover+tw/2,dy=(my-height/2)/cover+th/2;
+        if(dx>=0&&dy>=0&&dx<tw&&dy<th){
+          const tx=Math.min(tw-1,Math.floor(dx)),ty=Math.min(th-1,Math.floor(dy)),ti=(ty*tw+tx)*4;
+          let lum=(tex[ti]*.2126+tex[ti+1]*.7152+tex[ti+2]*.0722)/255;
+          const contrast=1+(p.textureContrast===undefined?0.68:p.textureContrast/100)*2.5;
+          lum=Math.max(0,Math.min(1,(lum-.5)*contrast+.5));
+          if(p.texturePolarity==="dark")lum=1-lum;
+          const threshold=(p.textureThreshold===undefined?48:p.textureThreshold)/100;
+          const softness=.015+(p.softness/100)*.18;
+          texVal=smooth(threshold-softness,threshold+softness,lum);
+        }
+      }
       const texMix=tex?texVal*p.textureMix/100:0;
       let mask=Math.max(distress*p.amount/100,crack*p.cracks/100,texMix*p.amount/100);
       if(p.speckles){const s=hashNoise(x,y);if(s>1-p.speckles/1000)mask=1;}
