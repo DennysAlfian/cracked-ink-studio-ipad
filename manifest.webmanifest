@@ -1,7 +1,7 @@
 {
-  "name": "Cracked Ink Studio \u2014 iPad Edition",
+  "name": "Cracked Ink Studio V1.5.5 — iPad Edition",
   "short_name": "Cracked Ink",
-  "description": "Offline-first organic cracked ink and grunge artwork studio.",
+  "description": "Offline-first Cracked Ink Studio V1.5.5",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
