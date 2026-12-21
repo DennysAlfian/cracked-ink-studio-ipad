@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cracked Ink Studio V1.5.5</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">CI</div><div><strong>CRACKED INK STUDIO</strong><small>TEXTURE GRUNGE LAB · V1.5.5</small></div></div>
+ <div class="canvas-size-menu" id="canvasSizeMenu" aria-label="Canvas size">
+  <label for="canvasPreset">CANVAS SIZE</label>
+  <select id="canvasPreset" aria-label="Canvas size preset">
+   <option value="minimum">Portrait · 3000 × 3500</option>
+   <option value="large">Large portrait · 5000 × 5500</option>
+   <option value="square">Square · 3000 × 3000</option>
+   <option value="custom">Custom canvas</option>
+  </select>
+  <div id="topCustomDimensions" class="top-custom-dimensions hidden">
+   <input id="topCustomWidth" type="number" min="500" max="6000" step="1" value="3000" aria-label="Canvas width in pixels">
+   <span>×</span>
+   <input id="topCustomHeight" type="number" min="500" max="6000" step="1" value="3500" aria-label="Canvas height in pixels">
+  </div>
+ </div>
+ <div class="top-actions"><span class="local-pill"><i></i> OFFLINE · NO API</span><button id="resetBtn" class="btn btn-quiet">Reset</button><button id="exportPngBtn" class="btn btn-primary" disabled>Export PNG</button></div>
+</header>
+<main class="layout">
+<section class="workspace">
+ <div class="workspace-head"><div><div class="eyebrow">CANVAS WORKSPACE</div><h1>Live artwork preview</h1></div>
+ <div class="view-switch"><button class="view-btn active" data-view="split">Before / After</button><button class="view-btn" data-view="after">Result only</button></div></div>
+ <div class="preview-toolbar">
+  <div class="workspace-layout-controls"><button id="toolbarModeBtn" class="tool-btn" type="button" title="Switch toolbar layout">Toolbar: Full</button><button id="sidebarModeBtn" class="tool-btn" type="button" title="Cycle sidebar layout">Sidebar: Full</button></div>
+  <div class="zoom-controls"><button id="zoomOutBtn" class="btn btn-quiet" title="Zoom out">−</button><span id="zoomLabel">100%</span><input id="zoomSlider" class="zoom-slider" type="range" min="25" max="400" step="1" value="100" aria-label="Preview zoom"><button id="zoomInBtn" class="btn btn-quiet" title="Zoom in">+</button><button id="zoomFitBtn" class="btn btn-quiet">Fit</button></div>
+  <div class="workspace-canvas-tools" aria-label="Workspace tools">
+   <div class="toolbar-group canvas-toolbar-group" id="canvasToolbarGroup"><span class="toolbar-caption">CANVAS</span></div>
+   <div class="toolbar-group"><span class="toolbar-caption">TOOLS</span><button id="moveToolBtn" class="tool-btn active" type="button" title="Move / select artwork">↖ Move</button><button id="transformToolBtn" class="tool-btn" type="button" title="Transform artwork">⤢ Transform</button><button id="eraserToolBtn" class="tool-btn" type="button" title="Precision eraser brush">◯ Eraser Brush</button></div>
+   <div class="toolbar-group brush-controls"><span class="toolbar-caption">BRUSH SIZE</span><input id="eraserSize" type="range" min="1" max="500" value="40" aria-label="Eraser brush size"><input class="number-input" id="eraserSizeNumber" type="number" min="1" max="500" value="40" aria-label="Eraser brush size in pixels"><output id="eraserSizeOut">40 px</output></div>
+   <div class="toolbar-group history-controls"><span class="toolbar-caption">HISTORY</span><button id="undoEraseBtn" class="tool-btn" type="button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button><button id="redoEraseBtn" class="tool-btn" type="button" title="Redo (Ctrl+Y)" disabled>↷ Redo</button></div>
+  </div>
+  <label class="preview-bg-control">Artboard color <input id="previewBgColor" type="color" value="#55585e"></label>
+  <label class="preview-bg-toggle"><input id="showPreviewBg" type="checkbox" checked> Show background</label>
+  <label class="preview-fit-control">Artwork fit <select id="artworkFit"><option value="contain">Contain</option><option value="stretch">Stretch</option></select></label>
+  <label class="preview-scale-control">Artwork scale <input id="artworkScale" type="range" min="50" max="200" step="1" value="100"><output id="artworkScaleOut">100%</output></label>
+  <span class="small-note">Scroll to zoom workspace · Select Transform to resize or move · Ctrl+Z undo · Ctrl+Y redo</span>
+ </div>
+ <div id="dropzone" class="dropzone">
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div id="emptyState" class="empty-state"><div class="upload-icon">↑</div><h2>Drop your artwork here</h2><p>PNG, JPG or WEBP · Transparent PNG recommended</p><button id="browseBtn" class="btn btn-primary">Choose artwork</button></div>
+  <div id="canvasStage" class="canvas-stage hidden"><div class="canvas-panel" id="beforePanel"><div class="canvas-label">ORIGINAL</div><div class="artboard" id="beforeArtboard"><canvas id="originalCanvas"></canvas></div></div><div class="canvas-panel" id="afterPanel"><div class="canvas-label">TRUE INK REMOVAL</div><div class="artboard" id="afterArtboard"><canvas id="resultCanvas"></canvas></div></div><div id="compareDivider" class="compare-divider" role="separator" aria-label="Drag to compare before and after"><span>↔</span></div></div>
+  <div class="workspace-scrollbars hidden" id="workspaceScrollbars" aria-label="Workspace navigation"><input id="workspaceScrollX" type="range" min="-1200" max="1200" value="0" aria-label="Horizontal workspace scroll"><input id="workspaceScrollY" type="range" min="-1200" max="1200" value="0" aria-label="Vertical workspace scroll"></div>
+ </div>
+ <div class="workspace-foot"><div id="fileMeta">No artwork loaded</div><div class="foot-right"><button id="replaceBtn" class="btn btn-quiet" disabled>Replace image</button></div></div>
+ <div class="notice"><strong>TRUE ALPHA REMOVAL</strong> Bright/selected texture values become transparent holes in the artwork. The garment or background color shows through. No texture is pasted over the design.</div>
+</section>
+<aside class="sidebar">
+ <div class="panel-title"><div><div class="eyebrow">CONTROL DECK</div><h2>Grunge engine</h2></div><div class="sidebar-head-actions"><span class="version">V1.5.5</span><button id="sidebarHideBtn" class="tool-btn" type="button" title="Hide sidebar">Hide</button></div></div>
+ <section class="control-section">
+  <div class="section-heading"><span>00</span><h3>Background remover</h3></div>
+  <div class="toggle-row"><div><b>Enable background removal</b><small>Remove a selected color from the artwork</small></div><label class="toggle"><input id="bgRemoveEnabled" type="checkbox"><span></span></label></div>
+  <label class="field-label" for="bgColor">Target background color</label>
+  <div class="color-pick-row"><input id="bgColor" type="color" value="#ffffff"><button id="sampleBgBtn" class="btn btn-outline">Pick from artwork</button></div>
+  <div class="slider-row"><label for="bgTolerance">Color tolerance</label><span class="value-controls"><output id="bgToleranceOut">35%</output><input class="number-input" id="bgToleranceNumber" type="number" min="0" max="100" value="35"></span></div>
+  <input id="bgTolerance" type="range" min="0" max="100" value="35">
+  <div class="slider-row"><label for="bgSoftness">Edge softness</label><span class="value-controls"><output id="bgSoftnessOut">8%</output><input class="number-input" id="bgSoftnessNumber" type="number" min="0" max="100" value="8"></span></div>
+  <input id="bgSoftness" type="range" min="0" max="100" value="8">
+  <p class="small-note">Color-range mode removes matching colors throughout the image. Avoid selecting a color also used in important artwork details.</p>
+ </section>
+ <section class="control-section">
+  <div class="section-heading"><span>01</span><h3>Grunge source</h3></div>
+  <div class="mode-grid"><button class="mode active" data-mode="reference"><b>Texture Reference</b><small>Choose a texture and preview its wear pattern</small></button></div>
+ </section>
+ <section id="proceduralPanel" class="control-section hidden">
+  <div class="section-heading"><span>02</span><h3>Organic character</h3></div>
+  <div class="preset-grid">
+   <button class="preset active" data-character="subtle"><b>Subtle Wear</b><small>Fine abrasion</small></button>
+   <button class="preset" data-character="crack"><b>Organic Crack</b><small>Broken ink channels</small></button>
+   <button class="preset" data-character="heavy"><b>Heavy Erosion</b><small>Large irregular losses</small></button>
+  </div>
+  <div class="slider-row"><label for="density">Erosion density</label><span class="value-controls"><output id="densityOut">42%</output><input class="number-input" id="densityNumber" type="number" value="42" step="1"></span></div><input id="density" type="range" min="0" max="100" value="42">
+  <div class="slider-row"><label for="scale">Feature scale</label><span class="value-controls"><output id="scaleOut">48%</output><input class="number-input" id="scaleNumber" type="number" value="48" step="1"></span></div><input id="scale" type="range" min="0" max="100" value="48">
+  <div class="slider-row"><label for="roughness">Edge roughness</label><span class="value-controls"><output id="roughnessOut">72%</output><input class="number-input" id="roughnessNumber" type="number" value="72" step="1"></span></div><input id="roughness" type="range" min="0" max="100" value="72">
+ </section>
+ <section class="control-section">
+  <div class="section-heading"><span>02A</span><h3>Grunge position</h3></div>
+  <p class="small-note">Move the grunge pattern independently. Artwork position and dimensions stay unchanged.</p>
+  <div class="slider-row"><label for="offsetX">Horizontal position (X)</label><span class="value-controls"><output id="offsetXOut">0%</output><input class="number-input" id="offsetXNumber" type="number" min="-100" max="100" value="0" step="1"></span></div>
+  <input id="offsetX" type="range" min="-100" max="100" value="0">
+  <div class="slider-row"><label for="offsetY">Vertical position (Y)</label><span class="value-controls"><output id="offsetYOut">0%</output><input class="number-input" id="offsetYNumber" type="number" min="-100" max="100" value="0" step="1"></span></div>
+  <input id="offsetY" type="range" min="-100" max="100" value="0">
+  <div class="position-buttons"><button id="centerPositionBtn" class="btn btn-outline">Center</button><button id="resetPositionBtn" class="btn btn-quiet">Reset offset</button></div>
+ </section>
+ <section id="referencePanel" class="control-section hidden">
+  <div class="section-heading"><span>03</span><h3>Texture reference</h3></div>
+  <label class="field-label" for="bundledTexture">Choose grunge texture</label>
+  <select id="bundledTexture">
+   <option value="Texturelabs_Grunge_342L.jpg">342L · Rough organic brush wear</option>
+   <option value="Texturelabs_Grunge_288L.jpg">288L · Fine scratches</option>
+   <option value="Texturelabs_Grunge_307L.jpg">307L · Fine crack network</option>
+   <option value="Texturelabs_Grunge_295L.jpg">295L · Structured crack grid</option>
+   <option value="Texturelabs_Grunge_308L.jpg">308L · Soft weathered cracks</option>
+  </select>
+  <div class="texture-preview-wrap"><div class="texture-preview-head">TEXTURE PREVIEW</div><div class="texture-preview"><img id="texturePreview" alt="Selected grunge texture preview"><span id="texturePreviewEmpty">Select a texture</span></div></div>
+  <input id="textureInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <button id="uploadTextureBtn" class="btn btn-outline full">Upload and save texture</button>
+  <div id="textureName" class="small-note">Using bundled texture: 342L</div>
+  <label class="field-label" for="savedTextureSelect">Manage saved textures</label>
+  <div class="color-pick-row"><select id="savedTextureSelect"><option value="">No custom textures saved</option></select><button id="removeTextureBtn" class="btn btn-quiet" disabled>Remove</button></div>
+  <p class="small-note">Uploaded textures are added automatically to the Choose grunge texture menu and saved locally in this browser. Use this list only to manage or remove saved textures.</p>
+  <label class="field-label" for="polarity">Which areas remove ink?</label>
+  <select id="polarity"><option value="light">Light areas remove ink</option><option value="dark">Dark areas remove ink</option></select>
+  <div class="slider-row"><label for="threshold">Removal threshold</label><span class="value-controls"><output id="thresholdOut">48%</output><input class="number-input" id="thresholdNumber" type="number" value="48" step="1"></span></div><input id="threshold" type="range" min="0" max="100" value="48">
+  <div class="slider-row"><label for="contrast">Texture contrast</label><span class="value-controls"><output id="contrastOut">68%</output><input class="number-input" id="contrastNumber" type="number" value="68" step="1"></span></div><input id="contrast" type="range" min="0" max="100" value="68">
+  <div class="slider-row"><label for="textureScale">Texture scale</label><span class="value-controls"><output id="textureScaleOut">100%</output><input class="number-input" id="textureScaleNumber" type="number" value="100" step="1"></span></div><input id="textureScale" type="range" min="25" max="250" value="100">
+  <div class="slider-row"><label for="rotation">Rotation</label><span class="value-controls"><output id="rotationOut">0°</output><input class="number-input" id="rotationNumber" type="number" value="0" step="1"></span></div><input id="rotation" type="range" min="-180" max="180" value="0">
+  <p class="small-note">Reference is mapped once across the artwork. It is not tiled or repeated. Select polarity based on whether your reference uses bright or dark crack marks.</p>
+ </section>
+ <section class="control-section">
+  <div class="section-heading"><span>04</span><h3>Ink removal</h3></div>
+  <div class="slider-row"><label for="intensity">Removal strength</label><span class="value-controls"><output id="intensityOut">72%</output><input class="number-input" id="intensityNumber" type="number" value="72" step="1"></span></div><input id="intensity" type="range" min="0" max="100" value="72">
+  <div class="slider-row"><label for="softness">Edge softness</label><span class="value-controls"><output id="softnessOut">18%</output><input class="number-input" id="softnessNumber" type="number" value="18" step="1"></span></div><input id="softness" type="range" min="0" max="100" value="18">
+  <div class="toggle-row"><div><b>Preserve original transparency</b><small>Only cut inside existing artwork pixels</small></div><label class="toggle"><input id="preserveAlpha" type="checkbox" checked disabled><span></span></label></div>
+ </section>
+
+ <section class="control-section">
+  <div class="section-heading"><span>06</span><h3>Export & upscale</h3></div>
+  <div id="resolutionMeta" class="resolution-meta">Original dimensions will be preserved.</div>
+  <div class="upscale-box">
+   <div class="resolution-meta">Canvas dimensions are controlled by the top menu.</div>
+   <div class="toggle-row"><div><b>Enable upscale on export</b><small>Preserves transparent artwork</small></div><label class="toggle"><input id="upscaleEnabled" type="checkbox" checked><span></span></label></div>
+   <div class="resolution-meta">Upscale engine: High Quality browser resampling · Offline</div>
+    <div class="resolution-meta">Print metadata: 300 DPI · PNG pHYs / JPG JFIF density</div>
+   <p class="small-note">Maximum 6000 × 6000 px and 36 megapixels per export. Contain preserves the artwork ratio; Stretch fills the artboard. PNG supports transparency; JPG uses the selected artboard color.</p>
+   <div id="upscaleMeta" class="resolution-meta">Output dimensions will be calculated from the artwork.</div>
+  </div>
+  <label class="field-label" for="exportFilename">File name</label><input id="exportFilename" class="filename-input" type="text" value="cracked-ink" maxlength="100" placeholder="Enter file name"><p class="small-note">Date is automatically appended to the filename. Save As lets you choose the folder and final name.</p>
+  <label class="field-label" for="exportFormat">File format</label><select id="exportFormat"><option value="png">PNG · Transparent background</option><option value="jpg">JPG · Solid background</option></select>
+  <div id="jpgOptions" class="hidden"><p class="small-note">JPG uses the selected artboard color. PNG keeps transparency; the preview color is not exported.</p></div>
+  <button id="downloadBtn" class="btn btn-primary full" disabled>Download result</button>
+ </section>
+ <div id="status" class="status">Load artwork to begin. All processing stays on this device.</div>
+</aside>
+<button id="sidebarShowBtn" class="sidebar-show-btn hidden" type="button"><span>☷</span> Show settings</button>
+</main>
+<input id="seed" type="hidden" value="1"><script src="engine.js"></script><script src="studio.js"></script>
+</body></html>

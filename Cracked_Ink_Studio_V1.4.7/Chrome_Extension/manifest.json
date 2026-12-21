@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Cracked Ink Studio V1.5.5",
+  "version": "1.5.5",
+  "description": "Adaptive workspace UI with full/minimal toolbar, full/compact/hidden sidebar, workspace navigation controls, and preserved offline grunge editing engine.",
+  "permissions": [],
+  "action": {
+    "default_title": "Open Cracked Ink Studio"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
